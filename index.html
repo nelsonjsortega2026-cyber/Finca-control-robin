@@ -4,13 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#174d35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Finca">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' rx='44' fill='%23174d35'/><path d='M100 62c-28 0-44 20-44 46 0 26 18 46 44 46s44-20 44-46c0-26-16-46-44-46z' fill='%23fff'/><ellipse cx='100' cy='126' rx='26' ry='17' fill='%23e8ebdd'/><ellipse cx='91' cy='126' rx='4.5' ry='6' fill='%23174d35'/><ellipse cx='109' cy='126' rx='4.5' ry='6' fill='%23174d35'/><circle cx='84' cy='98' r='5.5' fill='%23174d35'/><circle cx='116' cy='98' r='5.5' fill='%23174d35'/></svg>">
 <title>Mi Finca · Control de potreros</title>
 <style>
 :root{--green:#174d35;--green2:#26764d;--lime:#d9efb2;--cream:#f6f7ef;--ink:#183126;--muted:#68796e;--line:#e1e8dc;--orange:#e89a36}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
 header{background:linear-gradient(135deg,#123d2c,#28784d);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
-.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.sub{opacity:.8;font-size:13px;margin-top:3px}
-.pill{background:#ffffff20;border:1px solid #ffffff35;border-radius:30px;padding:8px 11px;font-size:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.2px}
+.brand svg{flex:none;filter:drop-shadow(0 3px 6px #0006)}.sub{opacity:.8;font-size:13px;margin-top:3px}
+.pill{background:#ffffff20;border:1px solid #ffffff35;border-radius:30px;padding:8px 11px;font-size:12px;white-space:nowrap}
 main{max-width:760px;margin:auto;padding:14px 14px 92px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-12px}
 .stat{background:white;border:1px solid var(--line);border-radius:16px;padding:13px 11px;box-shadow:0 5px 18px #193b2410}
@@ -42,7 +48,7 @@ label{display:block;font-size:12px;font-weight:700;color:#52675a;margin:10px 0 0
 nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:25px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:3}
 nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}nav b{display:block;font-size:19px;color:var(--green)}
 .cow{display:inline-block;animation:bob 1.8s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#183d2b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5}
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#183d2b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:30}
 @media(min-width:600px){.grid{grid-template-columns:repeat(8,1fr)}}
 .mapwrap{overflow:auto;background:#9a8567;max-height:80vh}#mapOverlay{position:static;display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;overflow:hidden}.mapwrap.big #mapOverlay{width:220%}
 .pk{cursor:pointer;outline:none}.pk polygon{fill:#62a84f;stroke:#fff;stroke-width:1.6;transition:fill .6s}.pk.north polygon{fill:#8f9150}.pk.resting polygon{fill:#35793f}.pk.live polygon{fill:#e8a83e;stroke:#fff3b0;stroke-width:4;animation:glow 1.4s ease-in-out infinite alternate}.pk:active polygon,.pk:focus-visible polygon{filter:brightness(1.25)}
@@ -55,10 +61,51 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
 @media(prefers-reduced-motion:reduce){#mapOverlay *,.cow{animation:none!important;transition:none!important}}
 .lots{display:flex;gap:7px;overflow-x:auto;margin-bottom:9px}.lots button{flex:none;padding:8px 11px;font-size:12px;background:#eaf2e7;color:var(--green)}.lots button.on{background:var(--green);color:#fff}
 .days{font:bold 13px system-ui;fill:#fff;paint-order:stroke;stroke:#1f3d25;stroke-width:3px;pointer-events:none}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:#0b2b1dcc;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal.show{display:flex}
+.modal-box{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:14px;box-shadow:0 20px 50px #0008}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-size:16px}
+.modal-head .x{background:#eaf2e7;color:var(--green);padding:8px 12px;border-radius:10px;font-size:14px}
+.modal textarea{width:100%;min-height:150px;border:1px solid #dce5d9;border-radius:11px;padding:10px;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-top:6px}
 </style>
 </head>
 <body>
-<header><div class="top"><div><div class="brand">🌿 Mi Finca</div><div class="sub">Control sencillo de tus potreros</div></div><div class="pill">🐄 Ganado y rotación</div></div></header>
+<header>
+ <div class="top">
+  <div>
+   <div class="brand">
+    <svg viewBox="0 0 200 200" width="42" height="42" aria-hidden="true">
+     <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a58"/><stop offset="1" stop-color="#0f3826"/></linearGradient></defs>
+     <rect width="200" height="200" rx="46" fill="url(#lg)"/>
+     <circle cx="150" cy="52" r="15" fill="#ffd97a" opacity=".9"/>
+     <path d="M0 148q45-30 90-6t110-10v68H0z" fill="#0b2b1d" opacity=".55"/>
+     <g stroke="#d9efb2" stroke-width="5" stroke-linecap="round">
+      <path d="M28 170H172"/>
+      <path d="M44 160v20M84 160v20M124 160v20M164 160v20"/>
+     </g>
+     <g>
+      <path d="M72 66q-8-16-24-18 18 0 26 16z" fill="#fff"/>
+      <path d="M128 66q8-16 24-18-18 0-26 16z" fill="#fff"/>
+      <ellipse cx="60" cy="88" rx="14" ry="9" fill="#fff" transform="rotate(-20 60 88)"/>
+      <ellipse cx="140" cy="88" rx="14" ry="9" fill="#fff" transform="rotate(20 140 88)"/>
+      <path d="M100 62c-28 0-44 20-44 46 0 26 18 46 44 46s44-20 44-46c0-26-16-46-44-46z" fill="#fff"/>
+      <ellipse cx="100" cy="126" rx="26" ry="17" fill="#e8ebdd"/>
+      <ellipse cx="91" cy="126" rx="4.5" ry="6" fill="#123d2c"/>
+      <ellipse cx="109" cy="126" rx="4.5" ry="6" fill="#123d2c"/>
+      <circle cx="84" cy="98" r="5.5" fill="#123d2c"/>
+      <circle cx="116" cy="98" r="5.5" fill="#123d2c"/>
+      <circle cx="86" cy="96" r="1.8" fill="#fff"/>
+      <circle cx="118" cy="96" r="1.8" fill="#fff"/>
+     </g>
+     <path d="M160 44q20 6 22 26-20-4-22-26z" fill="#a9e06b"/>
+    </svg>
+    <span>Mi Finca</span>
+   </div>
+   <div class="sub">Control sencillo de tus potreros</div>
+  </div>
+  <div class="pill">🐄 Ganado y rotación</div>
+ </div>
+</header>
 <main>
 <div class="stats">
  <div class="stat"><strong id="total">50</strong><span>Potreros</span></div>
@@ -78,6 +125,7 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
  <div class="mapwrap"><svg id="mapOverlay" viewBox="35 70 645 735" aria-label="Plano interactivo de los potreros"></svg></div>
  <div class="mapbar"><span id="mapMsg">Elige un lote y toca el potrero a donde va.</span><button class="soft" id="zoom">Ampliar plano</button><button class="soft" id="undo" hidden>Deshacer</button><button class="soft" id="out" hidden>Sacar ganado</button></div>
  <div class="legend"><span><i class="dot occupied"></i>Con ganado</span><span><i class="dot rest"></i>En descanso</span><span><i class="dot ready"></i>Disponible</span></div>
+ <button class="soft" id="snap" style="width:100%;margin-top:10px">📷 Capturar plano para enviar</button>
  <p class="hint">En el plano, “d” son los días: con ganado (naranja) o de descanso (verde oscuro). Para agregar otro grupo, toca “+ Nuevo lote” y luego un potrero libre.</p>
 </div>
 <div class="section"><h2>🐄 ¿Dónde está el ganado?</h2><span class="hint">Toca un potrero</span></div>
@@ -98,9 +146,23 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
 </div>
 <div class="section"><h2>🕒 Historial reciente</h2><span class="hint">Movimientos en este teléfono</span></div>
 <div class="panel activity" id="history">Todavía no hay movimientos registrados.</div>
+<div class="section"><h2>💾 Copia de seguridad</h2><span class="hint">Guardar o recuperar datos</span></div>
+<div class="panel">
+ <p class="hint" style="margin-top:0">Exporta tus potreros, lotes e historial para guardarlos en WhatsApp, Notas o Drive. Puedes restaurarlos en este u otro teléfono.</p>
+ <div class="actions">
+  <button class="primary" id="expBtn">📤 Exportar copia</button>
+  <button class="soft" id="impBtn">📥 Importar copia</button>
+ </div>
+</div>
 <p class="hint" style="text-align:center;margin:18px 4px">Los datos se guardan en este dispositivo. Haz una copia de seguridad periódicamente.</p>
 </main>
 <nav><a href="#top"><b>⌂</b>Inicio</a><a href="#paddockGrid"><b>▦</b>Potreros</a><a href="#target"><b>＋</b>Movimiento</a><a href="#history"><b>◷</b>Historial</a></nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="modal-box">
+  <div class="modal-head"><b id="modalTitle"></b><button class="x" id="modalClose" aria-label="Cerrar">✕</button></div>
+  <div id="modalBody"></div>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 const KEY='miFinca50_v1';
@@ -133,25 +195,51 @@ const M=[[56,59,403],[117,125,392],[170,182,383],[224,237,374],[279,290,366],[33
 for(let i=0;i<10;i++){const[a,b,y]=M[i],[c,d,z]=M[i+1];P[14+i]=[Math.round((a+b+c+d)/4),Math.round((road(a)+road(c)+y+z)/4)+8,`${a},${road(a)+10} ${c},${road(c)+10} ${d},${z} ${b},${y}`]}
 
 const svg=$('mapOverlay'),NS='http://www.w3.org/2000/svg';
-const water=(x,y,w,h)=>`<rect class="water" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><path class="wave" d="M${x+5} ${y+h/2}q6 -5 12 0t12 0"/>`;
-const tree=(x,y,i)=>`<text class="sway" x="${x}" y="${y}" font-size="17" style="animation-delay:-${i*.4}s">🌳</text>`;
-svg.innerHTML=`<rect x="0" y="0" width="720" height="900" fill="#9a8567"/><path d="M80 60L32 815" stroke="#77756f" stroke-width="9"/>
-<polygon points="70,142 672,80 638,287 555,766 300,736 165,780 45,793 56,270" fill="#4f8f43" stroke="#a8321f" stroke-width="5"/><g id="pks"></g>
-<g class="deco" fill="none" stroke="#e3cc9b" stroke-width="8" stroke-linecap="round"><path d="M57 271L620 186"/><path d="M68 706L305 425"/><path d="M513 314L433 749"/><path d="M57 593L160 721" stroke-width="4"/></g>
-<g class="deco">${water(336,215,39,24)}${water(201,520,30,24)}${water(462,500,26,37)}${water(169,731,32,24)}${water(282,669,16,12)}
-<circle class="water" cx="359" cy="247" r="4"/><circle class="water" cx="289" cy="698" r="6"/>
-<text x="62" y="762" font-size="34">🏡</text>${[[60,728],[105,786],[135,786],[270,728],[283,719],[350,672],[368,643],[398,640],[385,610]].map((t,i)=>tree(t[0],t[1],i)).join('')}</g>
-<g id="labels"></g><g id="herd"></g>`;
 const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+svg.style.aspectRatio='645 / 735';
+
+make('rect',{x:0,y:0,width:720,height:900,fill:'#9a8567'},svg);
+make('path',{d:'M80 60L32 815',stroke:'#77756f','stroke-width':9},svg);
+make('polygon',{points:'70,142 672,80 638,287 555,766 300,736 165,780 45,793 56,270',fill:'#4f8f43',stroke:'#a8321f','stroke-width':5},svg);
+
+const pks=make('g',{id:'pks'},svg);
+
+const roads=make('g',{class:'deco',fill:'none',stroke:'#e3cc9b','stroke-width':8,'stroke-linecap':'round'},svg);
+make('path',{d:'M57 271L620 186'},roads);
+make('path',{d:'M68 706L305 425'},roads);
+make('path',{d:'M513 314L433 749'},roads);
+make('path',{d:'M57 593L160 721','stroke-width':4},roads);
+
+const deco=make('g',{class:'deco'},svg);
+const water=(x,y,w,h)=>{
+ make('rect',{class:'water',x:x,y:y,width:w,height:h,rx:7},deco);
+ make('path',{class:'wave',d:`M${x+5} ${y+h/2}q6 -5 12 0t12 0`},deco);
+};
+water(336,215,39,24);water(201,520,30,24);water(462,500,26,37);water(169,731,32,24);water(282,669,16,12);
+make('circle',{class:'water',cx:359,cy:247,r:4},deco);
+make('circle',{class:'water',cx:289,cy:698,r:6},deco);
+make('text',{x:62,y:762,'font-size':34},deco).textContent='🏡';
+[[60,728],[105,786],[135,786],[270,728],[283,719],[350,672],[368,643],[398,640],[385,610]].forEach((t,i)=>{
+ const tx=make('text',{class:'sway',x:t[0],y:t[1],'font-size':17,style:`animation-delay:-${i*0.4}s`},deco);
+ tx.textContent='🌳';
+});
+
+const labels=make('g',{id:'labels'},svg);
+const herd=make('g',{id:'herd'},svg);
+
 for(let n=1;n<=50;n++){
- const[x,y,pts]=P[n],g=make('g',{tabindex:0,role:'button'},$('pks'));
- make('polygon',{points:pts},g);g.onclick=()=>tapP(n);g.onkeydown=e=>{if(e.key==='Enter')tapP(n)};
- make('text',{x,y:y+5,'text-anchor':'middle',class:'map-label'},$('labels')).textContent=n;
- make('text',{x,y:y+20,'text-anchor':'middle',class:'days',id:'d'+n},$('labels'));
- make('text',{x,y:y+32,'text-anchor':'middle',class:'days',style:'font-size:11px',id:'t'+n},$('labels'));
+ const[x,y,pts]=P[n];
+ const g=make('g',{tabindex:0,role:'button'},pks);
+ make('polygon',{points:pts},g);
+ g.onclick=()=>tapP(n);
+ g.onkeydown=e=>{if(e.key==='Enter')tapP(n)};
+ make('text',{x:x,y:y+5,'text-anchor':'middle',class:'map-label'},labels).textContent=n;
+ make('text',{x:x,y:y+20,'text-anchor':'middle',class:'days',id:'d'+n},labels);
+ make('text',{x:x,y:y+32,'text-anchor':'middle',class:'days',style:'font-size:11px',id:'t'+n},labels);
 }
+
 const herds={};
-let shown=null,current=null; // lote elegido; 'new' = lote nuevo
+let shown=null,current=null;
 const occupied=()=>{const o={};for(let n=1;n<=50;n++){const p=getP(n);if(p.occupied)o[p.lot]=n}return o};
 const nextLot=()=>{const o=occupied();let i=1;while(o[i])i++;return i};
 function renderMap(){
@@ -182,7 +270,6 @@ function renderMap(){
 }
 let before=null;
 const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-// fecha elegida para el cambio; null si no es válida
 function moveDate(){const v=$('when').value||ymd(new Date());if(v>ymd(new Date())){toast('La fecha no puede ser futura');return null}return new Date(v+'T12:00').toISOString()}
 function tapP(n){
  const p=getP(n);
@@ -256,6 +343,233 @@ $('entry').onchange=()=>{
  $('undo').hidden=false;save();toast('Fecha de entrada corregida');
 };
 $('clear').onclick=()=>{$('target').value='';$('heads').value='';toast('Selección limpiada')};
+
+/* ================= Captura del plano ================= */
+const SNAP_CSS=`
+.pk polygon{fill:#62a84f;stroke:#fff;stroke-width:1.6}
+.pk.north polygon{fill:#8f9150}
+.pk.resting polygon{fill:#35793f}
+.pk.live polygon{fill:#e8a83e;stroke:#fff3b0;stroke-width:4}
+.map-label{font:bold 17px sans-serif;fill:#fff;paint-order:stroke;stroke:#2c4a2f;stroke-width:3px;stroke-linejoin:round}
+.days{font:bold 13px sans-serif;fill:#fff;paint-order:stroke;stroke:#1f3d25;stroke-width:3px}
+.deco{pointer-events:none}
+.water{fill:#2e79b5;stroke:#cfe9f7;stroke-width:2}
+.wave{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:6 5}
+.herd text{font-size:19px}
+`;
+function b64(str){
+ try{
+  const bytes=new TextEncoder().encode(str);
+  let bin='';
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+ }catch(e){return btoa(unescape(encodeURIComponent(str)));}
+}
+let snapBlob=null,snapUrl=null;
+function captureMap(){
+ toast('Generando captura…');
+ const W=1290,MH=1470,HEAD=150,FOOT=120,H=HEAD+MH+FOOT;
+ let xml;
+ try{
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns',NS);
+  clone.setAttribute('width',W);
+  clone.setAttribute('height',MH);
+  clone.removeAttribute('style');
+  const st=document.createElementNS(NS,'style');
+  st.textContent=SNAP_CSS;
+  clone.insertBefore(st,clone.firstChild);
+  xml=new XMLSerializer().serializeToString(clone);
+ }catch(e){toast('No se pudo preparar la captura');return;}
+ const img=new Image();
+ img.onload=()=>{
+  try{
+   const c=document.createElement('canvas');c.width=W;c.height=H;
+   const ctx=c.getContext('2d');
+   ctx.fillStyle='#f6f7ef';ctx.fillRect(0,0,W,H);
+   const gr=ctx.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#123d2c');gr.addColorStop(1,'#28784d');
+   ctx.fillStyle=gr;ctx.fillRect(0,0,W,HEAD);
+   ctx.textBaseline='middle';
+   ctx.fillStyle='#fff';ctx.font='bold 56px sans-serif';ctx.fillText('Mi Finca',44,58);
+   const at=occupied(),ids=Object.keys(at).map(Number);
+   ctx.font='30px sans-serif';ctx.fillStyle='rgba(255,255,255,.88)';
+   ctx.fillText('Plano de potreros · '+dateText(new Date())+' · '+ids.length+(ids.length===1?' lote con ganado':' lotes con ganado'),44,112);
+   ctx.drawImage(img,0,HEAD,W,MH);
+   ctx.fillStyle='#174d35';ctx.font='bold 38px sans-serif';
+   ctx.fillText('Con ganado: '+ids.length+' · En descanso: '+(50-ids.length),44,HEAD+MH+42);
+   ctx.fillStyle='#52675a';ctx.font='29px sans-serif';
+   let txt='Sin ganado registrado';
+   if(ids.length){
+    txt='Lotes: ';
+    for(let i=0;i<ids.length;i++){
+     const id=ids[i],n=at[id];
+     const piece='L'+id+' en potrero '+n+' ('+daysSince(getP(n).entry)+'d)';
+     const cand=txt+(i?' · ':'')+piece;
+     if(ctx.measureText(cand).width>W-88){txt+=' …';break;}
+     txt=cand;
+    }
+   }
+   ctx.fillText(txt,44,HEAD+MH+88);
+   c.toBlob(blob=>{
+    if(!blob){toast('No se pudo crear la imagen');return;}
+    const url=URL.createObjectURL(blob);
+    showSnap(url,blob);
+   },'image/png');
+  }catch(e){toast('Error al generar la captura');}
+ };
+ img.onerror=()=>toast('No se pudo dibujar el plano');
+ img.src='data:image/svg+xml;base64,'+b64(xml);
+}
+function showSnap(url,blob){
+ snapBlob=blob;snapUrl=url;
+ openModal('Captura del plano',`
+  <p class="hint" style="margin-top:0">Mantén presionada la imagen y elige <b>Compartir</b> (WhatsApp) o <b>Guardar imagen</b>. Si tu teléfono lo permite, también puedes usar los botones.</p>
+  <img id="snapImg" alt="Plano de los potreros" style="width:100%;height:auto;max-height:58vh;object-fit:contain;background:#f6f7ef;border-radius:12px;border:1px solid var(--line);display:block">
+  <div class="actions">
+   <button class="primary" id="snapShare">📤 Compartir</button>
+   <button class="soft" id="snapDown">⬇️ Descargar</button>
+  </div>
+ `,()=>{
+  if(snapUrl){try{URL.revokeObjectURL(snapUrl);}catch(e){}}
+  snapUrl=null;snapBlob=null;
+ });
+ $('snapImg').src=url;
+ $('snapShare').onclick=async()=>{
+  try{
+   if(snapBlob&&navigator.canShare&&window.File){
+    const file=new File([snapBlob],'plano-mi-finca.png',{type:'image/png'});
+    if(navigator.canShare({files:[file]})){
+     await navigator.share({files:[file],title:'Plano Mi Finca'});
+     return;
+    }
+   }
+   toast('Mantén presionada la imagen para compartirla');
+  }catch(e){}
+ };
+ $('snapDown').onclick=()=>{
+  try{
+   const a=document.createElement('a');
+   a.href=snapUrl;a.download='plano-mi-finca.png';
+   document.body.appendChild(a);a.click();a.remove();
+   toast('Si no se descarga, mantén presionada la imagen');
+  }catch(e){toast('Mantén presionada la imagen para guardarla');}
+ };
+}
+
+/* ================= Modal ================= */
+let modalOnClose=null;
+const modalEl=$('modal');
+function openModal(title,html,onClose){
+ $('modalTitle').textContent=title;
+ $('modalBody').innerHTML=html;
+ modalEl.classList.add('show');
+ document.body.style.overflow='hidden';
+ modalOnClose=onClose||null;
+}
+function closeModal(){
+ modalEl.classList.remove('show');
+ $('modalBody').innerHTML='';
+ document.body.style.overflow='';
+ if(modalOnClose){const f=modalOnClose;modalOnClose=null;f();}
+}
+$('modalClose').onclick=closeModal;
+modalEl.onclick=e=>{if(e.target===modalEl)closeModal();};
+
+/* ================= Copia de seguridad ================= */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function copyText(ta){
+ try{
+  ta.focus();ta.select();
+  if(ta.setSelectionRange)ta.setSelectionRange(0,ta.value.length);
+  if(document.execCommand('copy')){toast('Texto copiado ✅');return;}
+ }catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(ta.value).then(()=>toast('Texto copiado ✅')).catch(()=>toast('Selecciona y copia manualmente'));
+ }else toast('Selecciona y copia manualmente');
+}
+function validDate(d){
+ if(!d)return null;
+ const t=new Date(d).getTime();
+ return isNaN(t)?null:new Date(t).toISOString();
+}
+function normalizeState(obj){
+ const out={paddocks:{},history:[]};
+ const pads=(obj.paddocks&&typeof obj.paddocks==='object')?obj.paddocks:{};
+ for(const k in pads){
+  const p=pads[k]||{},q={occupied:!!p.occupied,restStart:validDate(p.restStart),heads:Number(p.heads)||0};
+  if(q.occupied){
+   q.lot=Number(p.lot)||1;
+   q.entry=validDate(p.entry)||now();
+   q.tipo=typeof p.tipo==='string'?p.tipo.slice(0,30):'';
+   if(p.from!==undefined&&p.from!==null&&p.from!=='')q.from=Number(p.from)||p.from;
+  }
+  out.paddocks[k]=q;
+ }
+ if(Array.isArray(obj.history)){
+  out.history=obj.history.filter(x=>x&&typeof x.text==='string').map(x=>({text:x.text,date:validDate(x.date)||now()}));
+ }
+ return out;
+}
+$('expBtn').onclick=()=>{
+ const data=JSON.stringify(state);
+ openModal('Exportar copia',`
+  <p class="hint" style="margin-top:0">Copia este texto y envíatelo por WhatsApp, Notas o correo. Sirve para restaurar tus datos si cambias de teléfono o reinstalas la app.</p>
+  <textarea id="expBox" readonly>${esc(data)}</textarea>
+  <div class="actions">
+   <button class="primary" id="copyExp">📋 Copiar texto</button>
+   <button class="soft" id="shareExp">📤 Compartir</button>
+  </div>
+  <button class="soft" id="fileExp" style="width:100%;margin-top:8px">⬇️ Descargar archivo</button>
+ `);
+ const ta=$('expBox');
+ $('copyExp').onclick=()=>copyText(ta);
+ $('shareExp').onclick=async()=>{
+  try{
+   if(navigator.share){await navigator.share({title:'Copia Mi Finca',text:data});}
+   else copyText(ta);
+  }catch(e){}
+ };
+ $('fileExp').onclick=()=>{
+  try{
+   const blob=new Blob([data],{type:'application/json'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download='mi-finca-copia.json';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),5000);
+   toast('Si no se descarga, usa Copiar texto');
+  }catch(e){toast('Usa Copiar texto');}
+ };
+};
+$('impBtn').onclick=()=>{
+ openModal('Importar copia',`
+  <p class="hint" style="margin-top:0">Pega aquí el texto de tu copia y toca Restaurar. <b>Se reemplazarán los datos actuales</b> de este teléfono.</p>
+  <textarea id="impBox" placeholder="Pega aquí la copia..."></textarea>
+  <div class="actions">
+   <button class="primary" id="doImp">♻️ Restaurar datos</button>
+   <button class="soft" id="cancelImp">Cancelar</button>
+  </div>
+ `);
+ let armed=false;
+ $('cancelImp').onclick=closeModal;
+ $('doImp').onclick=()=>{
+  const txt=$('impBox').value.trim();
+  if(!txt){toast('Pega la copia primero');return;}
+  let obj;
+  try{obj=JSON.parse(txt);}catch(e){toast('El texto no es una copia válida');return;}
+  if(!obj||typeof obj!=='object'||!obj.paddocks||!obj.history){toast('El texto no es una copia de Mi Finca');return;}
+  if(!armed){armed=true;$('doImp').textContent='⚠️ Toca otra vez para reemplazar';$('doImp').style.background='#c0392b';return;}
+  state=normalizeState(obj);
+  for(const id in herds){herds[id].g.remove();delete herds[id];}
+  current=null;shown=null;selected=null;before=null;
+  $('undo').hidden=true;
+  $('detail').classList.remove('show');
+  save();
+  closeModal();
+  toast('Datos restaurados ✅');
+ };
+};
+$('snap').onclick=captureMap;
+
 render();
 </script>
 </body></html>
