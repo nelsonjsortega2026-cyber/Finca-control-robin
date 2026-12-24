@@ -58,7 +58,6 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
 .sway{transform-box:fill-box;transform-origin:bottom;animation:sway 2.8s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .herd{pointer-events:none;transition:transform 2s ease-in-out}.herd text{font-size:19px;animation:graze 1.6s ease-in-out infinite}.herd.walk text{animation-duration:.35s}@keyframes graze{50%{transform:translateY(-3px)}}
 .mapbar{display:flex;gap:7px;align-items:center;margin-top:9px;font-size:13px;font-weight:700}.mapbar span{flex:1}.mapbar button{padding:9px 10px;font-size:12px}
-@media(prefers-reduced-motion:reduce){#mapOverlay *,.cow{animation:none!important;transition:none!important}}
 .lots{display:flex;gap:7px;overflow-x:auto;margin-bottom:9px}.lots button{flex:none;padding:8px 11px;font-size:12px;background:#eaf2e7;color:var(--green)}.lots button.on{background:var(--green);color:#fff}
 .days{font:bold 13px system-ui;fill:#fff;paint-order:stroke;stroke:#1f3d25;stroke-width:3px;pointer-events:none}
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:#0b2b1dcc;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}
@@ -67,9 +66,67 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-size:16px}
 .modal-head .x{background:#eaf2e7;color:var(--green);padding:8px 12px;border-radius:10px;font-size:14px}
 .modal textarea{width:100%;min-height:150px;border:1px solid #dce5d9;border-radius:11px;padding:10px;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-top:6px}
+
+/* ===== Pantalla de bienvenida animada ===== */
+#splash{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 0%,#2a7a50 0%,#1a5539 45%,#0f3527 100%);color:#fff;
+ animation:splashHide .65s ease 1.95s forwards}
+#splash.gone{display:none}
+#splash .splash-inner{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px;text-align:center}
+#splash svg.splash-logo{width:122px;height:122px;filter:drop-shadow(0 16px 28px #0009);animation:logoIn 1s cubic-bezier(.2,1.45,.35,1) both}
+#splash .splash-title{font-size:31px;font-weight:800;letter-spacing:.4px;margin-top:6px;animation:riseIn .7s ease .38s both}
+#splash .splash-sub{font-size:13px;opacity:.85;animation:riseIn .7s ease .52s both}
+#splash .splash-bar{width:128px;height:5px;border-radius:99px;background:#ffffff2e;overflow:hidden;margin-top:16px;animation:riseIn .7s ease .62s both}
+#splash .splash-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#d9efb2,#ffd97a);animation:loadSlide 1.4s ease-in-out .62s infinite}
+#splash .spark{position:absolute;font-size:24px;opacity:0;animation:floatUp 2.4s ease-in-out .2s infinite}
+#splash .s1{left:14%;bottom:22%}
+#splash .s2{right:15%;top:22%;animation-delay:.75s}
+#splash .s3{left:22%;top:30%;font-size:18px;animation-delay:1.2s}
+@keyframes logoIn{0%{opacity:0;transform:scale(.5) rotate(-10deg)}60%{opacity:1;transform:scale(1.07) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loadSlide{0%{transform:translateX(-130%)}100%{transform:translateX(330%)}}
+@keyframes floatUp{0%{opacity:0;transform:translateY(12px) rotate(-10deg)}30%{opacity:.85}100%{opacity:0;transform:translateY(-30px) rotate(12deg)}}
+@keyframes splashHide{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#mapOverlay *,.cow,#splash,#splash *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+ <span class="spark s1">🌿</span>
+ <span class="spark s2">🍃</span>
+ <span class="spark s3">🌱</span>
+ <div class="splash-inner">
+  <svg class="splash-logo" viewBox="0 0 200 200" aria-hidden="true">
+   <defs><linearGradient id="lgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a58"/><stop offset="1" stop-color="#0f3826"/></linearGradient></defs>
+   <rect width="200" height="200" rx="46" fill="url(#lgS)"/>
+   <circle cx="150" cy="52" r="15" fill="#ffd97a" opacity=".9"/>
+   <path d="M0 148q45-30 90-6t110-10v68H0z" fill="#0b2b1d" opacity=".55"/>
+   <g stroke="#d9efb2" stroke-width="5" stroke-linecap="round">
+    <path d="M28 170H172"/>
+    <path d="M44 160v20M84 160v20M124 160v20M164 160v20"/>
+   </g>
+   <g>
+    <path d="M72 66q-8-16-24-18 18 0 26 16z" fill="#fff"/>
+    <path d="M128 66q8-16 24-18-18 0-26 16z" fill="#fff"/>
+    <ellipse cx="60" cy="88" rx="14" ry="9" fill="#fff" transform="rotate(-20 60 88)"/>
+    <ellipse cx="140" cy="88" rx="14" ry="9" fill="#fff" transform="rotate(20 140 88)"/>
+    <path d="M100 62c-28 0-44 20-44 46 0 26 18 46 44 46s44-20 44-46c0-26-16-46-44-46z" fill="#fff"/>
+    <ellipse cx="100" cy="126" rx="26" ry="17" fill="#e8ebdd"/>
+    <ellipse cx="91" cy="126" rx="4.5" ry="6" fill="#123d2c"/>
+    <ellipse cx="109" cy="126" rx="4.5" ry="6" fill="#123d2c"/>
+    <circle cx="84" cy="98" r="5.5" fill="#123d2c"/>
+    <circle cx="116" cy="98" r="5.5" fill="#123d2c"/>
+    <circle cx="86" cy="96" r="1.8" fill="#fff"/>
+    <circle cx="118" cy="96" r="1.8" fill="#fff"/>
+   </g>
+   <path d="M160 44q20 6 22 26-20-4-22-26z" fill="#a9e06b"/>
+  </svg>
+  <div class="splash-title">Mi Finca</div>
+  <div class="splash-sub">Control de potreros</div>
+  <div class="splash-bar"><i></i></div>
+ </div>
+</div>
+
 <header>
  <div class="top">
   <div>
@@ -165,6 +222,14 @@ nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}n
 </div>
 <div class="toast" id="toast"></div>
 <script>
+// Ocultar la bienvenida (con respaldo por si algo falla)
+(function(){
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const hide=()=>{const s=document.getElementById('splash');if(!s||s.classList.contains('gone'))return;s.classList.add('gone');setTimeout(()=>{if(s.parentNode)s.parentNode.removeChild(s)},700)};
+ setTimeout(hide,rm?550:2600);
+ window.addEventListener('load',()=>setTimeout(hide,rm?550:2400));
+})();
+
 const KEY='miFinca50_v1';
 let state=JSON.parse(localStorage.getItem(KEY)||'{}');
 state.paddocks=state.paddocks||{};
