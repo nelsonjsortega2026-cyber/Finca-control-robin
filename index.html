@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174d35">
+<title>Mi Finca · Control de potreros</title>
+<style>
+:root{--green:#174d35;--green2:#26764d;--lime:#d9efb2;--cream:#f6f7ef;--ink:#183126;--muted:#68796e;--line:#e1e8dc;--orange:#e89a36}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#123d2c,#28784d);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.sub{opacity:.8;font-size:13px;margin-top:3px}
+.pill{background:#ffffff20;border:1px solid #ffffff35;border-radius:30px;padding:8px 11px;font-size:12px}
+main{max-width:760px;margin:auto;padding:14px 14px 92px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-12px}
+.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:13px 11px;box-shadow:0 5px 18px #193b2410}
+.stat strong{display:block;font-size:23px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+.section{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.section h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:0 4px 16px #193b2409}
+.mapwrap{position:relative;overflow:hidden;border-radius:12px;background:#e8eddf}.mapwrap img{display:block;width:100%;height:auto}
+#mapOverlay{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map-hit{cursor:pointer;fill:#ffffff08;stroke:#ffffff00;stroke-width:2}
+.map-label{font: bold 17px system-ui;fill:white;paint-order:stroke;stroke:#34543d;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.map-cow{font-size:25px;filter:drop-shadow(0 2px 2px #173b28aa);animation:bob 1.3s ease-in-out infinite;pointer-events:none}
+.map-ring{fill:#f2a83c55;stroke:#ffd37a;stroke-width:3;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{r:13;opacity:.95}100%{r:27;opacity:0}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:9px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.occupied{background:#e49b36}.rest{background:#4a9a67}.ready{background:#c9d8c9}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+button{border:0;border-radius:12px;padding:12px 13px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:var(--green);color:white}.soft{background:#eaf2e7;color:var(--green)}
+select,input{width:100%;border:1px solid #dce5d9;background:#fff;border-radius:11px;padding:12px;font:inherit;color:var(--ink);margin-top:5px}
+label{display:block;font-size:12px;font-weight:700;color:#52675a;margin:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.paddock{border:1px solid var(--line);border-radius:11px;background:white;padding:10px 3px;text-align:center;cursor:pointer;min-height:62px}
+.paddock b{display:block;font-size:16px}.paddock small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.paddock.live{background:#fff3df;border-color:#e9b45f}.paddock.resting{background:#e9f4e9;border-color:#b9d9bd}
+.detail{display:none;margin-top:12px;background:#f8faf5;border:1px solid var(--line);border-radius:14px;padding:13px}
+.detail.show{display:block}.detail h3{margin:0 0 4px}.detail p{margin:5px 0;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.activity{font-size:13px;color:var(--muted);line-height:1.5}.activity div{padding:8px 0;border-bottom:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:25px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:3}
+nav a{font-size:11px;color:var(--muted);text-decoration:none;text-align:center}nav b{display:block;font-size:19px;color:var(--green)}
+.cow{display:inline-block;animation:bob 1.8s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%);background:#183d2b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5}
+@media(min-width:600px){.grid{grid-template-columns:repeat(8,1fr)}}
+.mapwrap{overflow:auto;background:#9a8567;max-height:80vh}#mapOverlay{position:static;display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;overflow:hidden}.mapwrap.big #mapOverlay{width:220%}
+.pk{cursor:pointer;outline:none}.pk polygon{fill:#62a84f;stroke:#fff;stroke-width:1.6;transition:fill .6s}.pk.north polygon{fill:#8f9150}.pk.resting polygon{fill:#35793f}.pk.live polygon{fill:#e8a83e;stroke:#fff3b0;stroke-width:4;animation:glow 1.4s ease-in-out infinite alternate}.pk:active polygon,.pk:focus-visible polygon{filter:brightness(1.25)}
+@keyframes glow{to{fill:#f4c35c}}
+.map-label{font:bold 17px system-ui;fill:#fff;paint-order:stroke;stroke:#2c4a2f;stroke-width:3px;pointer-events:none}
+.deco{pointer-events:none}.water{fill:#2e79b5;stroke:#cfe9f7;stroke-width:2}.wave{fill:none;stroke:#fff;stroke-width:1.5;stroke-dasharray:6 5;animation:flow 2s linear infinite}@keyframes flow{to{stroke-dashoffset:-22}}
+.sway{transform-box:fill-box;transform-origin:bottom;animation:sway 2.8s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.herd{pointer-events:none;transition:transform 2s ease-in-out}.herd text{font-size:19px;animation:graze 1.6s ease-in-out infinite}.herd.walk text{animation-duration:.35s}@keyframes graze{50%{transform:translateY(-3px)}}
+.mapbar{display:flex;gap:7px;align-items:center;margin-top:9px;font-size:13px;font-weight:700}.mapbar span{flex:1}.mapbar button{padding:9px 10px;font-size:12px}
+@media(prefers-reduced-motion:reduce){#mapOverlay *,.cow{animation:none!important;transition:none!important}}
+.lots{display:flex;gap:7px;overflow-x:auto;margin-bottom:9px}.lots button{flex:none;padding:8px 11px;font-size:12px;background:#eaf2e7;color:var(--green)}.lots button.on{background:var(--green);color:#fff}
+.days{font:bold 13px system-ui;fill:#fff;paint-order:stroke;stroke:#1f3d25;stroke-width:3px;pointer-events:none}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">🌿 Mi Finca</div><div class="sub">Control sencillo de tus potreros</div></div><div class="pill">🐄 Ganado y rotación</div></div></header>
+<main>
+<div class="stats">
+ <div class="stat"><strong id="total">50</strong><span>Potreros</span></div>
+ <div class="stat"><strong id="used">0</strong><span>Con ganado</span></div>
+ <div class="stat"><strong id="free">50</strong><span>En descanso</span></div>
+</div>
+<div class="section"><h2>📍 Plano de la finca</h2><span class="hint">Toca para mover el ganado</span></div>
+<div class="panel">
+ <div class="lots" id="lots"></div>
+ <label for="tipo" id="tipoLabel">Tipo de ganado</label>
+ <input id="tipo" list="tipos" maxlength="30" placeholder="Ej. Novillas, Vacas de ordeño" style="margin-bottom:9px">
+ <datalist id="tipos"><option value="Vacas de ordeño"><option value="Novillas"><option value="Vacas secas"><option value="Terneros"><option value="Toros"></datalist>
+ <div class="row" style="margin-bottom:9px">
+  <label style="margin:0">Fecha del cambio<input type="date" id="when"></label>
+  <label style="margin:0" id="entryBox">Entró al potrero el<input type="date" id="entry"></label>
+ </div>
+ <div class="mapwrap"><svg id="mapOverlay" viewBox="35 70 645 735" aria-label="Plano interactivo de los potreros"></svg></div>
+ <div class="mapbar"><span id="mapMsg">Elige un lote y toca el potrero a donde va.</span><button class="soft" id="zoom">Ampliar plano</button><button class="soft" id="undo" hidden>Deshacer</button><button class="soft" id="out" hidden>Sacar ganado</button></div>
+ <div class="legend"><span><i class="dot occupied"></i>Con ganado</span><span><i class="dot rest"></i>En descanso</span><span><i class="dot ready"></i>Disponible</span></div>
+ <p class="hint">En el plano, “d” son los días: con ganado (naranja) o de descanso (verde oscuro). Para agregar otro grupo, toca “+ Nuevo lote” y luego un potrero libre.</p>
+</div>
+<div class="section"><h2>🐄 ¿Dónde está el ganado?</h2><span class="hint">Toca un potrero</span></div>
+<div class="panel">
+ <div class="grid" id="paddockGrid"></div>
+ <div class="detail" id="detail">
+  <h3 id="detailTitle">Potrero</h3><p id="detailStatus"></p><p id="detailRest"></p>
+  <label>Registrar movimiento</label>
+  <div class="row"><button class="primary" id="moveIn">Entró el ganado</button><button class="soft" id="moveOut">Salió el ganado</button></div>
+ </div>
+</div>
+<div class="section"><h2>➕ Registrar entrada o traslado</h2></div>
+<div class="panel">
+ <label for="target">Potrero al que entra el lote elegido arriba</label><select id="target"></select>
+ <label for="heads">Cantidad de animales (opcional)</label><input id="heads" type="number" min="0" placeholder="Ej. 35">
+ <div class="actions"><button class="primary" id="enter">🐄 Mover ganado aquí</button><button class="soft" id="clear">Limpiar selección</button></div>
+ <p class="hint">Al registrar la salida, empieza automáticamente el conteo de descanso de ese potrero.</p>
+</div>
+<div class="section"><h2>🕒 Historial reciente</h2><span class="hint">Movimientos en este teléfono</span></div>
+<div class="panel activity" id="history">Todavía no hay movimientos registrados.</div>
+<p class="hint" style="text-align:center;margin:18px 4px">Los datos se guardan en este dispositivo. Haz una copia de seguridad periódicamente.</p>
+</main>
+<nav><a href="#top"><b>⌂</b>Inicio</a><a href="#paddockGrid"><b>▦</b>Potreros</a><a href="#target"><b>＋</b>Movimiento</a><a href="#history"><b>◷</b>Historial</a></nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='miFinca50_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+state.paddocks=state.paddocks||{};
+state.history=state.history||[];
+let selected=null;
+// Datos de la versión anterior: asignar lote 1 y buscar la fecha de entrada en el historial
+for(const n in state.paddocks){const p=state.paddocks[n];if(p.occupied&&!p.lot){const e=state.history.find(x=>x.text.startsWith('Entrada al potrero '+n+' ')||x.text==='Entrada al potrero '+n);p.lot=1;p.entry=e?e.date:new Date().toISOString()}}
+const $=id=>document.getElementById(id);
+const now=()=>new Date().toISOString();
+const daysSince=date=>Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(date).setHours(0,0,0,0))/86400000));
+const dias=d=>d+(d===1?' día':' días');
+const dateText=date=>new Date(date).toLocaleDateString('es',{day:'2-digit',month:'short',year:'numeric'});
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function getP(n){return state.paddocks[n]||{occupied:false,restStart:null,heads:0}}
+// Cada potrero: número: [x,y del número, esquinas del recuadro]
+const P={
+1:[90,578,'59,488 155,601 107,655 60,595'],2:[114,525,'59,416 182,570 155,601 59,488'],3:[144,489,'59,403 105,394 210,537 182,570 59,416'],4:[179,456,'105,394 163,385 238,505 210,537'],5:[226,427,'163,385 236,374 272,464 238,505'],6:[294,393,'236,374 344,348 398,335 305,425 272,464'],
+7:[172,682,'107,658 157,600 252,730 161,720'],8:[214,651,'157,600 184,568 308,732 252,730'],9:[241,619,'184,568 210,537 320,686 308,732'],10:[266,586,'210,537 240,505 331,635 320,686'],11:[294,548,'240,505 270,475 347,575 331,635'],12:[322,499,'270,475 272,464 305,425 364,504 347,575'],13:[352,423,'305,425 398,335 405,333 364,504'],
+42:[449,359,'405,333 509,315 495,400 394,381'],41:[434,421,'394,381 495,400 484,463 380,442'],40:[423,481,'380,442 484,463 473,523 364,502'],39:[410,541,'364,502 473,523 462,585 346,573'],38:[396,602,'346,573 462,585 454,628 331,635'],37:[385,659,'331,635 454,628 443,687 320,685'],36:[373,715,'320,685 443,687 431,749 308,735'],
+50:[574,335,'519,314 639,289 625,375 508,371'],49:[561,395,'508,371 625,375 615,432 498,415'],48:[551,451,'498,415 615,432 606,489 488,468'],47:[541,505,'488,468 606,489 596,545 478,525'],46:[531,562,'478,525 596,545 586,602 469,575'],45:[521,618,'469,575 586,602 576,658 459,628'],44:[510,673,'459,628 576,658 565,712 448,688'],43:[502,729,'448,688 565,712 555,766 437,750'],
+34:[624,123,'587,90 672,82 670,105 620,181 606,183'],35:[640,191,'620,191 670,110 638,287 613,197']};
+// Filas rectas del norte (24–33) y del centro (14–23)
+const T=[[70,56],[107,115],[158,170],[209,222],[261,274],[313,327],[368,383],[422,437],[476,493],[531,550],[587,606]];
+const road=x=>Math.round(266-(x-56)*.151),top_=x=>Math.round(142-(x-70)*.1);
+for(let i=0;i<10;i++){const[a,c]=T[i],[b,d]=T[i+1];P[24+i]=[Math.round((a+b+c+d)/4),Math.round((top_(a)+road(c))/2)-(i+1)*.3,`${a},${top_(a)} ${b},${top_(b)} ${d},${road(d)} ${c},${road(c)}`]}
+const M=[[56,59,403],[117,125,392],[170,182,383],[224,237,374],[279,290,366],[333,344,348],[388,405,333],[443,460,324],[498,516,312],[555,575,300],[612,638,287]];
+for(let i=0;i<10;i++){const[a,b,y]=M[i],[c,d,z]=M[i+1];P[14+i]=[Math.round((a+b+c+d)/4),Math.round((road(a)+road(c)+y+z)/4)+8,`${a},${road(a)+10} ${c},${road(c)+10} ${d},${z} ${b},${y}`]}
+
+const svg=$('mapOverlay'),NS='http://www.w3.org/2000/svg';
+const water=(x,y,w,h)=>`<rect class="water" x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><path class="wave" d="M${x+5} ${y+h/2}q6 -5 12 0t12 0"/>`;
+const tree=(x,y,i)=>`<text class="sway" x="${x}" y="${y}" font-size="17" style="animation-delay:-${i*.4}s">🌳</text>`;
+svg.innerHTML=`<rect x="0" y="0" width="720" height="900" fill="#9a8567"/><path d="M80 60L32 815" stroke="#77756f" stroke-width="9"/>
+<polygon points="70,142 672,80 638,287 555,766 300,736 165,780 45,793 56,270" fill="#4f8f43" stroke="#a8321f" stroke-width="5"/><g id="pks"></g>
+<g class="deco" fill="none" stroke="#e3cc9b" stroke-width="8" stroke-linecap="round"><path d="M57 271L620 186"/><path d="M68 706L305 425"/><path d="M513 314L433 749"/><path d="M57 593L160 721" stroke-width="4"/></g>
+<g class="deco">${water(336,215,39,24)}${water(201,520,30,24)}${water(462,500,26,37)}${water(169,731,32,24)}${water(282,669,16,12)}
+<circle class="water" cx="359" cy="247" r="4"/><circle class="water" cx="289" cy="698" r="6"/>
+<text x="62" y="762" font-size="34">🏡</text>${[[60,728],[105,786],[135,786],[270,728],[283,719],[350,672],[368,643],[398,640],[385,610]].map((t,i)=>tree(t[0],t[1],i)).join('')}</g>
+<g id="labels"></g><g id="herd"></g>`;
+const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+for(let n=1;n<=50;n++){
+ const[x,y,pts]=P[n],g=make('g',{tabindex:0,role:'button'},$('pks'));
+ make('polygon',{points:pts},g);g.onclick=()=>tapP(n);g.onkeydown=e=>{if(e.key==='Enter')tapP(n)};
+ make('text',{x,y:y+5,'text-anchor':'middle',class:'map-label'},$('labels')).textContent=n;
+ make('text',{x,y:y+20,'text-anchor':'middle',class:'days',id:'d'+n},$('labels'));
+ make('text',{x,y:y+32,'text-anchor':'middle',class:'days',style:'font-size:11px',id:'t'+n},$('labels'));
+}
+const herds={};
+let shown=null,current=null; // lote elegido; 'new' = lote nuevo
+const occupied=()=>{const o={};for(let n=1;n<=50;n++){const p=getP(n);if(p.occupied)o[p.lot]=n}return o};
+const nextLot=()=>{const o=occupied();let i=1;while(o[i])i++;return i};
+function renderMap(){
+ const at=occupied(),ids=Object.keys(at).map(Number);
+ if(current!=='new'&&!at[current])current=ids.length?ids[0]:'new';
+ [...$('pks').children].forEach((g,i)=>{const n=i+1,p=getP(n);
+  g.setAttribute('class','pk'+(n>=24&&n<=34?' north':'')+(p.occupied?' live':p.restStart?' resting':''));
+  const t=p.occupied?'L'+p.lot+' '+daysSince(p.entry)+'d':p.restStart?daysSince(p.restStart)+'d':'';
+  $('d'+n).textContent=t;
+  $('t'+n).textContent=p.occupied&&p.tipo?p.tipo.split(' ')[0].slice(0,9):'';
+  g.setAttribute('aria-label','Potrero '+n+(p.occupied?', lote '+p.lot+', '+dias(daysSince(p.entry))+' con ganado':p.restStart?', '+dias(daysSince(p.restStart))+' de descanso':''))});
+ for(const id in herds)if(!at[id]){herds[id].g.remove();delete herds[id]}
+ ids.forEach(id=>{
+  const[x,y]=P[at[id]];let c=herds[id];
+  if(!c){const g=make('g',{class:'herd'},$('herd')),f=make('g',{},g);[-11,11].forEach(dx=>make('text',{x:dx,'text-anchor':'middle'},f).textContent='🐄');c=herds[id]={g,f,x:null}}
+  if(c.x!==null&&c.x!==x){c.f.setAttribute('transform',x>c.x?'scale(-1,1)':'');c.g.classList.add('walk');setTimeout(()=>c.g.classList.remove('walk'),2100)}
+  c.x=x;c.g.style.transform=`translate(${x}px,${y-13}px)`});
+ $('lots').innerHTML='';
+ const chip=(id,text)=>{const b=document.createElement('button');b.textContent=text;b.className=current===id?'on':'';b.onclick=()=>{current=id;renderMap();$('mapMsg').textContent=id==='new'?'Toca un potrero libre para el lote nuevo.':'Toca a dónde va el lote '+id+'.'};$('lots').appendChild(b)};
+ ids.forEach(id=>{const p=getP(at[id]);chip(id,'🐄 Lote '+id+(p.tipo?' ('+p.tipo+')':'')+', potrero '+at[id]+', '+dias(daysSince(p.entry))+(p.heads?', '+p.heads+' animales':''))});
+ chip('new','+ Nuevo lote');
+ if(shown!==current){shown=current;$('tipo').value=current==='new'?'':getP(at[current]).tipo||''}
+ $('tipoLabel').textContent=current==='new'?'Tipo de ganado del lote nuevo':'Tipo de ganado del lote '+current+' (puedes cambiarlo)';
+ $('when').max=$('entry').max=ymd(new Date());if(!$('when').value)$('when').value=ymd(new Date());
+ $('entryBox').style.visibility=current==='new'?'hidden':'visible';
+ if(current!=='new')$('entry').value=ymd(getP(at[current]).entry);
+ $('out').hidden=current==='new';$('out').textContent='Sacar lote '+current;
+}
+let before=null;
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// fecha elegida para el cambio; null si no es válida
+function moveDate(){const v=$('when').value||ymd(new Date());if(v>ymd(new Date())){toast('La fecha no puede ser futura');return null}return new Date(v+'T12:00').toISOString()}
+function tapP(n){
+ const p=getP(n);
+ if(p.occupied){current=p.lot;selectP(n);renderMap();$('mapMsg').textContent='Lote '+p.lot+': '+dias(daysSince(p.entry))+' en el potrero '+n+'.';return}
+ enter(n,$('heads').value);
+}
+$('undo').onclick=()=>{if(!before)return;state=JSON.parse(before);before=null;current=null;shown=null;$('undo').hidden=true;save();$('mapMsg').textContent='Movimiento deshecho.'};
+function leave(n){
+ const p=getP(n);if(!p.occupied){toast('Este potrero no tiene ganado');return}
+ const when=moveDate();if(!when)return;
+ if(ymd(when)<ymd(p.entry)){toast('Esa fecha es anterior a la entrada del lote');return}
+ before=JSON.stringify(state);
+ state.history.unshift({text:'Lote '+p.lot+' salió del potrero '+n+' tras '+dias(daysSince(p.entry)-daysSince(when)),date:when});
+ state.paddocks[n]={occupied:false,restStart:when,heads:0};$('when').value='';
+ $('undo').hidden=false;save();$('mapMsg').textContent='Comenzó el descanso del potrero '+n+'.';
+}
+$('out').onclick=()=>{const n=occupied()[current];if(n)leave(n)};
+$('zoom').onclick=()=>{const big=$('mapOverlay').parentNode.classList.toggle('big');$('zoom').textContent=big?'Ver completo':'Ampliar plano'};
+function render(){
+ let used=0; for(let n=1;n<=50;n++)if(getP(n).occupied)used++;
+ $('used').textContent=used;$('free').textContent=50-used; renderMap();
+ $('paddockGrid').innerHTML='';$('target').innerHTML='<option value="">Selecciona un potrero…</option>';
+ for(let n=1;n<=50;n++){
+  const p=getP(n),d=p.restStart?daysSince(p.restStart):0;
+  const el=document.createElement('button');el.className='paddock '+(p.occupied?'live':p.restStart?'resting':'');
+  el.innerHTML='<b>'+n+'</b><small>'+(p.occupied?'<span class="cow">🐄</span> L'+p.lot+', '+daysSince(p.entry)+'d'+(p.tipo?'<br>'+p.tipo.replace(/[<>&]/g,''):''):p.restStart?d+' días descanso':'Disponible')+'</small>';
+  el.onclick=()=>selectP(n);$('paddockGrid').appendChild(el);
+  const op=document.createElement('option');op.value=n;op.textContent='Potrero '+n+(p.occupied?' · Lote '+p.lot:'');$('target').appendChild(op);
+ }
+ if(selected)showDetail(selected);
+ $('history').innerHTML=state.history.length?state.history.slice(0,12).map(x=>'<div><b>'+x.text+'</b><br><small>'+dateText(x.date)+'</small></div>').join(''):'Todavía no hay movimientos registrados.';
+}
+function selectP(n){selected=n;$('detail').classList.add('show');showDetail(n);$('target').value=n}
+function showDetail(n){
+ const p=getP(n);$('detailTitle').textContent='Potrero '+n;
+ $('detailStatus').textContent=p.occupied?'🐄 Lote '+p.lot+(p.tipo?' · '+p.tipo:'')+', '+dias(daysSince(p.entry))+' en este potrero'+(p.heads?' · '+p.heads+' animales':''):'🌱 Sin ganado';
+ $('detailRest').textContent=p.occupied?'El descanso comenzará cuando salga el ganado.':p.restStart?'Descansando desde '+dateText(p.restStart)+' · '+daysSince(p.restStart)+' días':'Aún no se ha registrado descanso.';
+ $('moveIn').disabled=p.occupied;$('moveIn').style.opacity=p.occupied?'.45':'1';
+ $('moveOut').disabled=!p.occupied;$('moveOut').style.opacity=!p.occupied?'.45':'1';
+}
+function enter(n,heads){
+ if(!n){toast('Selecciona un potrero');return}
+ n=Number(n);if(getP(n).occupied){toast('Ese potrero ya tiene ganado');return}
+ before=JSON.stringify(state);
+ const when=moveDate();if(!when)return;
+ const from=occupied()[current],rest=getP(n).restStart;
+ if(from&&ymd(when)<ymd(getP(from).entry)){toast('Esa fecha es anterior a la entrada del lote');return}
+ if(rest&&ymd(when)<ymd(rest)){toast('En esa fecha el potrero aún estaba ocupado');return}
+ const lot=from?current:nextLot();let count=Number(heads)||0,tipo=$('tipo').value.trim();
+ if(from){const old=getP(from);count=count||old.heads;tipo=old.tipo||'';
+  state.history.unshift({text:'Lote '+lot+' salió del potrero '+from+' tras '+dias(daysSince(old.entry)-daysSince(when)),date:when});
+  state.paddocks[from]={occupied:false,restStart:when,heads:0}}
+ state.paddocks[n]={occupied:true,lot,tipo,entry:when,from,restStart:null,heads:count};
+ state.history.unshift({text:'Lote '+lot+' entró al potrero '+n+(count?' · '+count+' animales':''),date:when});
+ current=lot;selected=n;$('heads').value='';$('when').value='';$('undo').hidden=false;save();selectP(n);
+ $('mapMsg').textContent='Lote '+lot+' en el potrero '+n+'.';toast('Lote '+lot+' registrado en potrero '+n);
+}
+$('enter').onclick=()=>enter($('target').value,$('heads').value);
+$('moveIn').onclick=()=>enter(selected,$('heads').value);
+$('moveOut').onclick=()=>{if(selected)leave(selected)};
+// actualizar los días al volver a abrir la app
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+$('tipo').oninput=()=>{const n=occupied()[current];if(n){state.paddocks[n].tipo=$('tipo').value;save()}};
+$('entry').onchange=()=>{
+ const n=occupied()[current],v=$('entry').value;if(!n)return;
+ const p=state.paddocks[n],rest=p.from&&state.paddocks[p.from];
+ if(!v||v>ymd(new Date())){toast('Elige una fecha que no sea futura');render();return}
+ before=JSON.stringify(state);const old=p.entry,d=new Date(v+'T12:00').toISOString();
+ p.entry=d;if(rest&&rest.restStart===old)rest.restStart=d;
+ state.history.forEach(x=>{if(x.date===old)x.date=d});
+ $('undo').hidden=false;save();toast('Fecha de entrada corregida');
+};
+$('clear').onclick=()=>{$('target').value='';$('heads').value='';toast('Selección limpiada')};
+render();
+</script>
+</body></html>
